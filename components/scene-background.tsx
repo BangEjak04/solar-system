@@ -1,16 +1,21 @@
 "use client";
 
-import { Environment } from "@react-three/drei";
+import { useLoader } from "@react-three/fiber";
+import { EquirectangularReflectionMapping, TextureLoader } from "three";
 
 interface Props {
   texturePath: string;
 }
 
 export default function SceneBackground({ texturePath }: Props) {
+  const texture = useLoader(TextureLoader, texturePath);
+
   return (
-    <Environment
-      background={true} // Mengatur agar gambar ini jadi background scene
-      files={texturePath} // Path ke file gambarmu (misal: "/textures/2k_stars.jpg")
+    <primitive
+      attach="background"
+      object={texture}
+      mapping={EquirectangularReflectionMapping}
+      flipY={false}
     />
   );
 }
