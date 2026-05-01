@@ -1,38 +1,42 @@
-import { useRef } from "react"
-import * as THREE from "three"
+import { useRef } from "react";
+import * as THREE from "three";
 
-import modelMap from "@/assets/textures/2k_venus_surface.jpg"
-import { useTexture } from "@react-three/drei"
-import { useFrame } from "@react-three/fiber"
+import { useTexture } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { PLANET_DATA } from "@/constants/planet-data";
 
-export function VenusModel() {
-    const modelRef = useRef<THREE.Mesh>(null!)
+interface ModelProps {
+  onClick?: () => void;
+}
 
-    const map = useTexture(modelMap.src)
+export function VenusModel({ onClick }: ModelProps) {
+  const modelRef = useRef<THREE.Mesh>(null!);
+  const map = useTexture(PLANET_DATA.Venus.texturePath);
 
-    useFrame((_state, delta) => {
-        modelRef.current.rotation.y += delta * 0.05
-    })
+  useFrame((_state, delta) => {
+    modelRef.current.rotation.y += delta * PLANET_DATA.Venus.orbitSpeed;
+  });
 
-    return (
-        <group>
-            <mesh ref={modelRef}>
-                <directionalLight position={[5, 3, 5]} intensity={2} color="#ffffff" />
-
-                {/* Cahaya Ambient untuk sisi gelap */}
-                <ambientLight intensity={0.1} />
-
-                {/* Cahaya Hemisphere untuk gradasi natural */}
-                <hemisphereLight
-                    color="#ffffff"
-                    groundColor="#080820"
-                    intensity={0.3}
-                />
-                <sphereGeometry args={[2, 64, 64]} />
-                <meshPhongMaterial
-                    map={map}
-                />
-            </mesh>
-        </group>
-    )
+  return (
+    <group rotation={[0, 0, PLANET_DATA.Venus.axialTilt]}>
+      <mesh ref={modelRef} onClick={onClick}>
+        <sphereGeometry args={[PLANET_DATA.Venus.radius, 64, 64]} />
+        <meshPhongMaterial
+          map={map}
+          shininess={15}
+          specular={new THREE.Color(0x222222)}
+        />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[PLANET_DATA.Venus.radius * 1.03, 32, 32]} />
+        <meshBasicMaterial
+          color={new THREE.Color(0xeedd99)}
+          transparent
+          opacity={0.06}
+          side={THREE.BackSide}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
 }

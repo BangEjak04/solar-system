@@ -51,9 +51,7 @@ export default function CosmicDust({ particleCount = 1000 }: ModelProps) {
 
   return (
     <points ref={modelRef} frustumCulled={false}>
-      <bufferGeometry>
-        <bufferGeometry ref={geometryRef} />
-      </bufferGeometry>
+      <bufferGeometry ref={geometryRef} />
       <pointsMaterial
         size={0.03}
         vertexColors

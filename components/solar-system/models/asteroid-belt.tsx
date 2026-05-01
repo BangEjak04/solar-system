@@ -8,9 +8,10 @@ interface ModelProps {
   asteroidCount: number;
 }
 
-const MESH_COLOR = new Color(0x8b4513);
-const INNER_RADIUS = 3.5;
-const OUTER_RADIUS = 3.5;
+const MESH_COLOR = new Color(0x8b6914);
+// Antara orbit Mars (40) dan Jupiter (65)
+const INNER_RADIUS = 46;
+const OUTER_RADIUS = 58;
 
 export default function AsteroidBelt({ asteroidCount = 500 }: ModelProps) {
   const modelRef = useRef<InstancedMesh>(null!);
@@ -24,18 +25,6 @@ export default function AsteroidBelt({ asteroidCount = 500 }: ModelProps) {
     scales: Float32Array;
   } | null>(null);
 
-  // const asteroidData = useMemo(() => {
-  //   const positions = new Float32Array(asteroidCount * 3);
-  //   const rotations = new Float32Array(asteroidCount * 3);
-  //   const rotationSpeeds = new Float32Array(asteroidCount * 3);
-  //   const scales = new Float32Array(asteroidCount);
-
-  //   for (let i = 0; i < asteroidCount; i++) {
-  //     const angle = (i / asteroidCount) * Math.PI * 2;
-  //   }
-  //   return { positions, rotations, rotationSpeeds, scales };
-  // }, [asteroidCount]);
-
   useEffect(() => {
     const positions = new Float32Array(asteroidCount * 3);
     const rotations = new Float32Array(asteroidCount * 3);
@@ -47,10 +36,9 @@ export default function AsteroidBelt({ asteroidCount = 500 }: ModelProps) {
       const radius = MathUtils.lerp(INNER_RADIUS, OUTER_RADIUS, Math.random());
 
       const i3 = i * 3;
-      positions[i3] = Math.cos(angle) * radius + (Math.random() - 0.5) * 0.5;
-      positions[i3 + 1] = (Math.random() - 0.5) * 0.3;
-      positions[i3 + 2] =
-        Math.sin(angle) * radius + (Math.random() - 0.5) * 0.5;
+      positions[i3] = Math.cos(angle) * radius + (Math.random() - 0.5) * 4;
+      positions[i3 + 1] = (Math.random() - 0.5) * 1.5;
+      positions[i3 + 2] = Math.sin(angle) * radius + (Math.random() - 0.5) * 4;
 
       rotations[i3] = Math.random() * Math.PI;
       rotations[i3 + 1] = Math.random() * Math.PI;
@@ -60,7 +48,8 @@ export default function AsteroidBelt({ asteroidCount = 500 }: ModelProps) {
       rotationSpeeds[i3 + 1] = (Math.random() - 0.5) * 0.02;
       rotationSpeeds[i3 + 2] = (Math.random() - 0.5) * 0.02;
 
-      scales[i] = MathUtils.lerp(0.02, 0.08, Math.random());
+      // Skala disesuaikan: asteroid lebih kecil relatif terhadap planet
+      scales[i] = MathUtils.lerp(0.04, 0.18, Math.random());
     }
 
     asteroidDataRef.current = { positions, rotations, rotationSpeeds, scales };
@@ -90,7 +79,8 @@ export default function AsteroidBelt({ asteroidCount = 500 }: ModelProps) {
 
   useFrame(() => {
     if (groupRef.current) {
-      groupRef.current.rotation.y += 0.001;
+      // Orbit belt sangat lambat
+      groupRef.current.rotation.y += 0.0002;
     }
 
     frameCounter.current++;
@@ -101,10 +91,8 @@ export default function AsteroidBelt({ asteroidCount = 500 }: ModelProps) {
     )
       return;
 
-    const data = asteroidDataRef.current;
-    if (!data) return;
-
-    const { positions, rotations, rotationSpeeds, scales } = data;
+    const { positions, rotations, rotationSpeeds, scales } =
+      asteroidDataRef.current;
 
     for (let i = 0; i < asteroidCount; i++) {
       const i3 = i * 3;
@@ -139,8 +127,8 @@ export default function AsteroidBelt({ asteroidCount = 500 }: ModelProps) {
         <icosahedronGeometry args={[1, 0]} />
         <meshStandardMaterial
           color={MESH_COLOR}
-          roughness={0.9}
-          metalness={0.1}
+          roughness={0.95}
+          metalness={0.05}
         />
       </instancedMesh>
     </group>

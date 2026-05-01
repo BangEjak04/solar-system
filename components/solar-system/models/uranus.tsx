@@ -1,38 +1,30 @@
-import { useRef } from "react"
-import * as THREE from "three"
+import { useRef } from "react";
+import * as THREE from "three";
 
-import modelMap from "@/assets/textures/2k_uranus.jpg"
-import { useTexture } from "@react-three/drei"
-import { useFrame } from "@react-three/fiber"
+import modelMap from "@/public/textures/2k_uranus.jpg";
+import { useTexture } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { PLANET_DATA } from "@/constants/planet-data";
 
-export function UranusModel() {
-    const modelRef = useRef<THREE.Mesh>(null!)
+interface ModelProps {
+  onClick?: () => void;
+}
 
-    const map = useTexture(modelMap.src)
+export function UranusModel({ onClick }: ModelProps) {
+  const modelRef = useRef<THREE.Mesh>(null!);
 
-    useFrame((_state, delta) => {
-        modelRef.current.rotation.y += delta * 0.05
-    })
+  const map = useTexture(modelMap.src);
 
-    return (
-        <group>
-            <mesh ref={modelRef}>
-                <directionalLight position={[5, 3, 5]} intensity={2} color="#ffffff" />
+  useFrame((_state, delta) => {
+    modelRef.current.rotation.y += delta * 0.05;
+  });
 
-                {/* Cahaya Ambient untuk sisi gelap */}
-                <ambientLight intensity={0.1} />
-
-                {/* Cahaya Hemisphere untuk gradasi natural */}
-                <hemisphereLight
-                    color="#ffffff"
-                    groundColor="#080820"
-                    intensity={0.3}
-                />
-                <sphereGeometry args={[2, 64, 64]} />
-                <meshPhongMaterial
-                    map={map}
-                />
-            </mesh>
-        </group>
-    )
+  return (
+    <group>
+      <mesh ref={modelRef}>
+        <sphereGeometry args={[PLANET_DATA.Uranus.radius, 64, 64]} />
+        <meshPhongMaterial map={map} />
+      </mesh>
+    </group>
+  );
 }

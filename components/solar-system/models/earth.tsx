@@ -8,6 +8,7 @@ import EarthNightMap from "@/public/textures/2k_earth_nightmap.jpg";
 import EarthNormalMap from "@/public/textures/2k_earth_normal_map.jpg";
 import EarthSpecularMap from "@/public/textures/2k_earth_specular_map.jpg";
 import EarthCloudsMap from "@/public/textures/2k_earth_clouds.jpg";
+import { PLANET_DATA } from "@/constants/planet-data";
 
 // Shader untuk atmosfer glow
 const atmosphereVertexShader = `
@@ -26,7 +27,11 @@ const atmosphereFragmentShader = `
   }
 `;
 
-export function EarthModel() {
+interface ModelProps {
+  onClick?: () => void;
+}
+
+export function EarthModel({ onClick }: ModelProps) {
   const earthRef = useRef<THREE.Mesh>(null!);
   const cloudRef = useRef<THREE.Mesh>(null!);
   const atmosphereRef = useRef<THREE.Mesh>(null!);
@@ -40,15 +45,15 @@ export function EarthModel() {
   ]);
 
   useFrame((_state, delta) => {
-    earthRef.current.rotation.y += delta * 0.05;
-    cloudRef.current.rotation.y += delta * 0.07;
+    earthRef.current.rotation.y += delta * PLANET_DATA.Earth.rotationSpeed;
+    cloudRef.current.rotation.y +=
+      delta * PLANET_DATA.Earth.rotationSpeed * 1.1;
   });
 
   return (
-    <group>
-      {/* Bumi */}
-      <mesh ref={earthRef}>
-        <sphereGeometry args={[2, 64, 64]} />
+    <group rotation={[0, 0, PLANET_DATA.Earth.axialTilt]}>
+      <mesh ref={earthRef} onClick={onClick}>
+        <sphereGeometry args={[PLANET_DATA.Earth.radius, 64, 64]} />
         <meshPhongMaterial
           map={day}
           normalMap={normal}
@@ -64,7 +69,7 @@ export function EarthModel() {
 
       {/* Awan */}
       <mesh ref={cloudRef}>
-        <sphereGeometry args={[2.02, 64, 64]} />
+        <sphereGeometry args={[PLANET_DATA.Earth.radius * 1.02, 64, 64]} />
         <meshStandardMaterial
           alphaMap={clouds}
           transparent={true}
@@ -75,7 +80,7 @@ export function EarthModel() {
 
       {/* Atmosfer Glow */}
       <mesh ref={atmosphereRef} scale={1.1}>
-        <sphereGeometry args={[2, 64, 64]} />
+        <sphereGeometry args={[PLANET_DATA.Earth.radius, 64, 64]} />
         <shaderMaterial
           vertexShader={atmosphereVertexShader}
           fragmentShader={atmosphereFragmentShader}
