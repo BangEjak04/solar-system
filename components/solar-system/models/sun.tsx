@@ -82,7 +82,7 @@ export function SunModel({ position }: ModelProps) {
       </mesh>
 
       {/* Sprite corona */}
-      <sprite ref={glowRef} scale={[r * 5, r * 5, 1]}>
+      <sprite ref={glowRef} scale={[r * 3, r * 3, 1]}>
         <spriteMaterial
           map={glowTexture}
           color={CORONA_COLOR}

@@ -1,3 +1,12 @@
+import { EarthModel } from "@/components/solar-system/models/earth";
+import { JupiterModel } from "@/components/solar-system/models/jupiter";
+import { MarsModel } from "@/components/solar-system/models/mars";
+import { MercuryModel } from "@/components/solar-system/models/mercury";
+import { NeptuneModel } from "@/components/solar-system/models/neptune";
+import { SaturnModel } from "@/components/solar-system/models/saturn";
+import { UranusModel } from "@/components/solar-system/models/uranus";
+import { VenusModel } from "@/components/solar-system/models/venus";
+
 export const SUN_RADIUS = 5;
 
 export interface PlanetConfig {
@@ -132,13 +141,37 @@ export const PLANET_DATA = {
   },
 } as const satisfies Record<string, PlanetConfig>;
 
-export const PLANETS_ORDERED = [
-  PLANET_DATA.Mercury,
-  PLANET_DATA.Venus,
-  PLANET_DATA.Earth,
-  PLANET_DATA.Mars,
-  PLANET_DATA.Jupiter,
-  PLANET_DATA.Saturn,
-  PLANET_DATA.Uranus,
-  PLANET_DATA.Neptune,
+export const PLANETS = [
+  {
+    data: PLANET_DATA.Mercury,
+    Model: MercuryModel,
+  },
+  {
+    data: PLANET_DATA.Venus,
+    Model: VenusModel,
+  },
+  {
+    data: PLANET_DATA.Earth,
+    Model: EarthModel,
+  },
+  {
+    data: PLANET_DATA.Mars,
+    Model: MarsModel,
+  },
+  {
+    data: PLANET_DATA.Jupiter,
+    Model: JupiterModel,
+  },
+  {
+    data: PLANET_DATA.Saturn,
+    Model: SaturnModel,
+  },
+  {
+    data: PLANET_DATA.Uranus,
+    Model: UranusModel,
+  },
+  {
+    data: PLANET_DATA.Neptune,
+    Model: NeptuneModel,
+  },
 ] as const;

@@ -9,6 +9,7 @@ import EarthNormalMap from "@/public/textures/2k_earth_normal_map.jpg";
 import EarthSpecularMap from "@/public/textures/2k_earth_specular_map.jpg";
 import EarthCloudsMap from "@/public/textures/2k_earth_clouds.jpg";
 import { PLANET_DATA } from "@/constants/planet-data";
+import { MoonModel } from "./moon";
 
 // Shader untuk atmosfer glow
 const atmosphereVertexShader = `
@@ -29,9 +30,10 @@ const atmosphereFragmentShader = `
 
 interface ModelProps {
   onClick?: () => void;
+  showMoon?: boolean;
 }
 
-export function EarthModel({ onClick }: ModelProps) {
+export function EarthModel({ onClick, showMoon = true }: ModelProps) {
   const earthRef = useRef<THREE.Mesh>(null!);
   const cloudRef = useRef<THREE.Mesh>(null!);
   const atmosphereRef = useRef<THREE.Mesh>(null!);
@@ -90,6 +92,8 @@ export function EarthModel({ onClick }: ModelProps) {
           opacity={0.4}
         />
       </mesh>
+
+      <MoonModel />
     </group>
   );
 }

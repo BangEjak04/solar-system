@@ -16,11 +16,11 @@ export function UranusModel({ onClick }: ModelProps) {
   const map = useTexture(modelMap.src);
 
   useFrame((_state, delta) => {
-    modelRef.current.rotation.y += delta * 0.05;
+    modelRef.current.rotation.y += delta * PLANET_DATA.Uranus.rotationSpeed;
   });
 
   return (
-    <group>
+    <group rotation={[0, 0, PLANET_DATA.Uranus.axialTilt]} onClick={onClick}>
       <mesh ref={modelRef}>
         <sphereGeometry args={[PLANET_DATA.Uranus.radius, 64, 64]} />
         <meshPhongMaterial map={map} />

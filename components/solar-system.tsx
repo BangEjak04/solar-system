@@ -2,8 +2,8 @@
 
 import { Canvas } from "@react-three/fiber";
 import { SunModel } from "./solar-system/models/sun";
-import { OrbitControls } from "@react-three/drei";
-import { useCallback, useMemo, useState } from "react";
+import { Html, OrbitControls } from "@react-three/drei";
+import { Fragment, useCallback, useMemo, useState } from "react";
 import { getOptimalSettings } from "./solar-system/utils/performance-optimizer";
 import AsteroidBelt from "./solar-system/models/asteroid-belt";
 import CosmicDust from "./solar-system/models/cosmic-dust";
@@ -11,7 +11,7 @@ import SceneBackground from "./scene-background";
 
 import backgroundPath from "@/public/textures/2k_stars.jpg";
 import PlanetOrbit from "./solar-system/models/planet-orbit";
-import { PLANET_DATA, PlanetConfig } from "@/constants/planet-data";
+import { PLANET_DATA, PlanetConfig, PLANETS } from "@/constants/planet-data";
 import { MercuryModel } from "./solar-system/models/mercury";
 import { VenusModel } from "./solar-system/models/venus";
 import { EarthModel } from "./solar-system/models/earth";
@@ -19,6 +19,7 @@ import { MarsModel } from "./solar-system/models/mars";
 import { JupiterModel } from "./solar-system/models/jupiter";
 import { SaturnModel } from "./solar-system/models/saturn";
 import { NeptuneModel } from "./solar-system/models/neptune";
+import { Bloom, EffectComposer } from "@react-three/postprocessing";
 
 export default function SolarSystem() {
   const settings = useMemo(() => getOptimalSettings(), []);
@@ -49,7 +50,7 @@ export default function SolarSystem() {
 
   return (
     <Canvas
-      camera={{ position: [-100, 0, 100], fov: 75 }}
+      camera={{ position: [-100, 20, 100], fov: 75 }}
       shadows={settings.shadows}
       dpr={settings.pixelRatio}
       gl={glConfig}
@@ -59,71 +60,35 @@ export default function SolarSystem() {
       <OrbitControls />
       <SceneBackground texturePath={backgroundPath.src} />
       <SunModel position={[0, 0, 0]} />
-      <PlanetOrbit
-        orbitRadius={PLANET_DATA.Mercury.orbitRadius}
-        orbitSpeed={PLANET_DATA.Mercury.orbitSpeed}
-        initialAngle={PLANET_DATA.Mercury.initialAngle}
-        showOrbitLine={showOrbits}
-        speedMultiplier={effectiveSpeed}
-      >
-        <MercuryModel onClick={() => handlePlanetClick(PLANET_DATA.Mercury)} />
-      </PlanetOrbit>
-      <PlanetOrbit
-        orbitRadius={PLANET_DATA.Venus.orbitRadius}
-        orbitSpeed={PLANET_DATA.Venus.orbitSpeed}
-        initialAngle={PLANET_DATA.Venus.initialAngle}
-        showOrbitLine={showOrbits}
-        speedMultiplier={effectiveSpeed}
-      >
-        <VenusModel onClick={() => handlePlanetClick(PLANET_DATA.Venus)} />
-      </PlanetOrbit>
-      <PlanetOrbit
-        orbitRadius={PLANET_DATA.Earth.orbitRadius}
-        orbitSpeed={PLANET_DATA.Earth.orbitSpeed}
-        initialAngle={PLANET_DATA.Earth.initialAngle}
-        showOrbitLine={showOrbits}
-        speedMultiplier={effectiveSpeed}
-      >
-        <EarthModel onClick={() => handlePlanetClick(PLANET_DATA.Earth)} />
-      </PlanetOrbit>
-      <PlanetOrbit
-        orbitRadius={PLANET_DATA.Mars.orbitRadius}
-        orbitSpeed={PLANET_DATA.Mars.orbitSpeed}
-        initialAngle={PLANET_DATA.Mars.initialAngle}
-        showOrbitLine={showOrbits}
-        speedMultiplier={effectiveSpeed}
-      >
-        <MarsModel onClick={() => handlePlanetClick(PLANET_DATA.Mars)} />
-      </PlanetOrbit>
-      <PlanetOrbit
-        orbitRadius={PLANET_DATA.Jupiter.orbitRadius}
-        orbitSpeed={PLANET_DATA.Jupiter.orbitSpeed}
-        initialAngle={PLANET_DATA.Jupiter.initialAngle}
-        showOrbitLine={showOrbits}
-        speedMultiplier={effectiveSpeed}
-      >
-        <JupiterModel onClick={() => handlePlanetClick(PLANET_DATA.Jupiter)} />
-      </PlanetOrbit>
-      <PlanetOrbit
-        orbitRadius={PLANET_DATA.Saturn.orbitRadius}
-        orbitSpeed={PLANET_DATA.Saturn.orbitSpeed}
-        initialAngle={PLANET_DATA.Saturn.initialAngle}
-        showOrbitLine={showOrbits}
-        speedMultiplier={effectiveSpeed}
-      >
-        <SaturnModel onClick={() => handlePlanetClick(PLANET_DATA.Saturn)} />
-      </PlanetOrbit>
-      <PlanetOrbit
-        orbitRadius={PLANET_DATA.Neptune.orbitRadius}
-        orbitSpeed={PLANET_DATA.Neptune.orbitSpeed}
-        initialAngle={PLANET_DATA.Neptune.initialAngle}
-        showOrbitLine={showOrbits}
-        speedMultiplier={effectiveSpeed}
-      >
-        <NeptuneModel onClick={() => handlePlanetClick(PLANET_DATA.Neptune)} />
-      </PlanetOrbit>
+      {PLANETS.map(({ data, Model }, index) => (
+        <Fragment key={data.name}>
+          <PlanetOrbit
+            orbitRadius={data.orbitRadius}
+            orbitSpeed={data.orbitSpeed}
+            initialAngle={data.initialAngle}
+            showOrbitLine={showOrbits}
+            speedMultiplier={effectiveSpeed}
+          >
+            <Model />
+            {showOrbits && (
+              <Html center position={[0, data.radius - 1.5, 0]}>
+                <span className="text-white">{data.name}</span>
+              </Html>
+            )}
+          </PlanetOrbit>
+        </Fragment>
+      ))}
       <AsteroidBelt asteroidCount={settings.asteroidCount} />
       <CosmicDust particleCount={settings.particleCount} />
+
+      <EffectComposer>
+        <Bloom
+          intensity={1.2}
+          luminanceThreshold={0.2}
+          luminanceSmoothing={0.9}
+          mipmapBlur
+        />
+      </EffectComposer>
     </Canvas>
   );
 }
