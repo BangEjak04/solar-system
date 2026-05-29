@@ -1,6 +1,6 @@
 import { Line } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { ReactNode, useMemo, useRef } from "react";
+import { ReactNode, useMemo, useRef, useEffect } from "react";
 import { Group } from "three";
 
 interface ModelProps {
@@ -10,6 +10,7 @@ interface ModelProps {
   showOrbitLine?: boolean;
   speedMultiplier?: number;
   children: ReactNode;
+  onRegisterRef?: (group: Group) => void;
 }
 
 const LINE_COLOR = "#FFF";
@@ -23,9 +24,16 @@ export default function PlanetOrbit({
   showOrbitLine = true,
   speedMultiplier = 1,
   children,
+  onRegisterRef,
 }: ModelProps) {
   const orbitGroupRef = useRef<Group>(null!);
   const angleRef = useRef(initialAngle);
+
+  useEffect(() => {
+    if (orbitGroupRef.current && onRegisterRef) {
+      onRegisterRef(orbitGroupRef.current);
+    }
+  }, [onRegisterRef]);
 
   useFrame((_, delta) => {
     angleRef.current += delta * orbitSpeed * speedMultiplier;

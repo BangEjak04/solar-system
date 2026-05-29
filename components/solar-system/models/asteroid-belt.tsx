@@ -6,6 +6,7 @@ import { Color, Group, InstancedMesh, MathUtils, Object3D } from "three";
 
 interface ModelProps {
   asteroidCount: number;
+  speedMultiplier?: number;
 }
 
 const MESH_COLOR = new Color(0x8b6914);
@@ -13,7 +14,7 @@ const MESH_COLOR = new Color(0x8b6914);
 const INNER_RADIUS = 46;
 const OUTER_RADIUS = 58;
 
-export default function AsteroidBelt({ asteroidCount = 500 }: ModelProps) {
+export default function AsteroidBelt({ asteroidCount = 500, speedMultiplier = 1 }: ModelProps) {
   const modelRef = useRef<InstancedMesh>(null!);
   const groupRef = useRef<Group>(null!);
   const tempObject = useMemo(() => new Object3D(), []);
@@ -80,7 +81,7 @@ export default function AsteroidBelt({ asteroidCount = 500 }: ModelProps) {
   useFrame(() => {
     if (groupRef.current) {
       // Orbit belt sangat lambat
-      groupRef.current.rotation.y += 0.0002;
+      groupRef.current.rotation.y += 0.0002 * speedMultiplier;
     }
 
     frameCounter.current++;
@@ -96,9 +97,9 @@ export default function AsteroidBelt({ asteroidCount = 500 }: ModelProps) {
 
     for (let i = 0; i < asteroidCount; i++) {
       const i3 = i * 3;
-      rotations[i3] += rotationSpeeds[i3] * 3;
-      rotations[i3 + 1] += rotationSpeeds[i3 + 1] * 3;
-      rotations[i3 + 2] += rotationSpeeds[i3 + 2] * 3;
+      rotations[i3] += rotationSpeeds[i3] * 3 * speedMultiplier;
+      rotations[i3 + 1] += rotationSpeeds[i3 + 1] * 3 * speedMultiplier;
+      rotations[i3 + 2] += rotationSpeeds[i3 + 2] * 3 * speedMultiplier;
 
       tempObject.position.set(
         positions[i3],

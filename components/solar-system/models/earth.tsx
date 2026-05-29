@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
@@ -31,12 +31,23 @@ const atmosphereFragmentShader = `
 interface ModelProps {
   onClick?: () => void;
   showMoon?: boolean;
+  speedMultiplier?: number;
+  isMarked?: boolean;
+  showOrbits?: boolean;
 }
 
-export function EarthModel({ onClick, showMoon = true }: ModelProps) {
+export function EarthModel({
+  onClick,
+  showMoon = true,
+  speedMultiplier = 1,
+  isMarked = false,
+  showOrbits = true,
+}: ModelProps) {
   const earthRef = useRef<THREE.Mesh>(null!);
   const cloudRef = useRef<THREE.Mesh>(null!);
   const atmosphereRef = useRef<THREE.Mesh>(null!);
+  const selectionRingRef = useRef<THREE.Mesh>(null!);
+  const [isHovered, setIsHovered] = useState(false);
 
   const [day, night, normal, specular, clouds] = useTexture([
     EarthDayMap.src,
@@ -46,16 +57,26 @@ export function EarthModel({ onClick, showMoon = true }: ModelProps) {
     EarthCloudsMap.src,
   ]);
 
-  useFrame((_state, delta) => {
-    earthRef.current.rotation.y += delta * PLANET_DATA.Earth.rotationSpeed;
+  const radius = PLANET_DATA.Earth.radius;
+  const interactionRadius = Math.max(radius * 1.6, 0.6);
+
+  useFrame((state, delta) => {
+    earthRef.current.rotation.y += delta * PLANET_DATA.Earth.rotationSpeed * speedMultiplier;
     cloudRef.current.rotation.y +=
-      delta * PLANET_DATA.Earth.rotationSpeed * 1.1;
+      delta * PLANET_DATA.Earth.rotationSpeed * 1.1 * speedMultiplier;
+
+    if (selectionRingRef.current) {
+      selectionRingRef.current.lookAt(state.camera.position);
+      const scale = 1 + Math.sin(state.clock.elapsedTime * 4) * 0.05;
+      selectionRingRef.current.scale.set(scale, scale, 1);
+    }
   });
 
   return (
     <group rotation={[0, 0, PLANET_DATA.Earth.axialTilt]}>
-      <mesh ref={earthRef} onClick={onClick}>
-        <sphereGeometry args={[PLANET_DATA.Earth.radius, 64, 64]} />
+      {/* Visual Planet Mesh */}
+      <mesh ref={earthRef}>
+        <sphereGeometry args={[radius, 64, 64]} />
         <meshPhongMaterial
           map={day}
           normalMap={normal}
@@ -71,7 +92,7 @@ export function EarthModel({ onClick, showMoon = true }: ModelProps) {
 
       {/* Awan */}
       <mesh ref={cloudRef}>
-        <sphereGeometry args={[PLANET_DATA.Earth.radius * 1.02, 64, 64]} />
+        <sphereGeometry args={[radius * 1.02, 64, 64]} />
         <meshStandardMaterial
           alphaMap={clouds}
           transparent={true}
@@ -82,7 +103,7 @@ export function EarthModel({ onClick, showMoon = true }: ModelProps) {
 
       {/* Atmosfer Glow */}
       <mesh ref={atmosphereRef} scale={1.1}>
-        <sphereGeometry args={[PLANET_DATA.Earth.radius, 64, 64]} />
+        <sphereGeometry args={[radius, 64, 64]} />
         <shaderMaterial
           vertexShader={atmosphereVertexShader}
           fragmentShader={atmosphereFragmentShader}
@@ -93,7 +114,44 @@ export function EarthModel({ onClick, showMoon = true }: ModelProps) {
         />
       </mesh>
 
-      <MoonModel />
+      {/* Selection / Hover Indicator Ring */}
+      {(isHovered || isMarked) && (
+        <mesh ref={selectionRingRef}>
+          <ringGeometry args={[radius * 1.3, radius * 1.3 + Math.max(radius * 0.15, 0.06), 64]} />
+          <meshBasicMaterial
+            color={isMarked ? "#f97316" : "#ffffff"}
+            side={THREE.DoubleSide}
+            transparent
+            opacity={isMarked ? 0.8 : 0.4}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
+
+      {/* Invisible Interactive Hit-box */}
+      <mesh
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          document.body.style.cursor = "pointer";
+          setIsHovered(true);
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          document.body.style.cursor = "auto";
+          setIsHovered(false);
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick?.();
+        }}
+      >
+        <sphereGeometry args={[interactionRadius, 32, 32]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+
+      {showMoon && (
+        <MoonModel speedMultiplier={speedMultiplier} showOrbits={showOrbits} />
+      )}
     </group>
   );
 }
